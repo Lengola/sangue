@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class Triagem extends Model
 {
     use HasFactory;
-    protected $table = 'triagens';
+    protected $table="triagens";
     protected $fillable = [
+        'doador_id',
+        'apto',
         'agendamento_id',
         'medico_id',
         'observacoes',
@@ -17,16 +19,29 @@ class Triagem extends Model
         'temperatura',
         'frequencia_cardiaca',
         'peso',
-        'altura'
+        'altura',
+        'motivo_inapto',
+        'centro_id',
     ];
+
+    // RELACIONAMENTOS
+    public function doador()
+    {
+        return $this->belongsTo(Doador::class);
+    }
+
+    public function medico()
+    {
+        return $this->belongsTo(Medico::class);
+    }
 
     public function agendamento()
     {
         return $this->belongsTo(Agendamento::class);
     }
 
-    public function medico()
+    public function centro()
     {
-        return $this->belongsTo(Medico::class);
+        return $this->belongsTo(Centro::class);
     }
 }

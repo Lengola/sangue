@@ -17,34 +17,38 @@ class Centro extends Model
     protected $fillable = [
         'user_id',
         'nome_centro',
-        'bairro',
-        'provincia',
-        'municipio',
-        'latitude',
-        'longitude',
         'telefone',
         'email',
-        'numero_alvara',
-        'validade_alvara',
-        'imagem',
         'responsavel',
-        'ativo'
+        'alvara',
+        'licenca',
+        'nif',
+        'imagem',
+        'latitude',
+        'longitude',
+        //'ativo'
     ];
 
     /**
      * Conversão de tipos para atributos.
      */
     protected $casts = [
-        'ativo' => 'boolean',
+       // 'ativo' => 'boolean',
         'validade_alvara' => 'date'
     ];
 
     /**
      * Relacionamento com o usuário.
      * Um centro pertence a um usuário.
-     */
+     */// 🔹 Relacionamento com Usuário
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // 🔹 Relacionamento com Endereço
+    public function endereco()
+    {
+        return $this->belongsTo(Endereco::class);
     }
 }

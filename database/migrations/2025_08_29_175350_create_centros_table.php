@@ -13,26 +13,20 @@ return new class extends Migration
     {
         Schema::create('centros', function (Blueprint $table) {
             $table->id();
-    $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
 
-    $table->string('nome_centro'); // Nome oficial do centro
-    $table->string('bairro')->nullable();// Endereço ou bairro
-    $table->string('provincia'); // Para facilitar filtragem por província
-    $table->string('municipio')->nullable();
-    $table->decimal('latitude', 10, 7);
-    $table->decimal('longitude', 10, 7);
-    $table->string('telefone'); // Telefone de contato
-    $table->string('email')->nullable(); // Email institucional
+            $table->string('nome_centro'); // Nome oficial do centro
+            $table->string('telefone'); // Telefone de contato
+            $table->string('email')->nullable(); // Email institucional
+            $table->string('responsavel')->nullable(); // Nome do responsável pelo centro
 
-    $table->string('numero_alvara')->nullable(); // Número do alvará de funcionamento
-    $table->date('validade_alvara')->nullable(); // Validade do alvará
+            $table->string('nif')->nullable();
 
-    $table->string('imagem')->nullable(); // Caminho da imagem do centro (logo ou foto)
-    $table->string('responsavel')->nullable(); // Nome do responsável pelo centro
+            $table->string('imagem')->nullable(); // Caminho da imagem do centro (logo ou foto)
 
-    $table->boolean('ativo')->default(true); // Status do centro
-
-    $table->timestamps();
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+            $table->timestamps();
         });
     }
 

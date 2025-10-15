@@ -10,22 +10,24 @@ class Sangue extends Model
     use HasFactory;
 
     protected $fillable = [
-        'doacao_id', 'codigo_bolsa', 'status',
-        'hiv', 'hepatite_b', 'hepatite_c', 'sifilis', 'malaria'
+        'doacao_id',
+        'doador_id',
+        'codigo_bolsa',
+        'data_coleta',
+        'volume_ml',
+        'data_validade',
+        'status',
+        'tipo_sanguineo',
+        'hiv',
+        'hepatite_b',
+        'hepatite_c',
+        'sifilis',
+        'malaria',
+        'centro_id',
     ];
 
-    public function doacao()
+    public function centro()
     {
-        return $this->belongsTo(Doacao::class);
-    }
-
-    public function verificarStatus()
-    {
-        if ($this->hiv && $this->hepatite_b && $this->hepatite_c && $this->sifilis && $this->malaria) {
-            return 'concluida';
-        } else {
-            return 'cancelada';
-        }
+        return $this->belongsTo(Centro::class);
     }
 }
-

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Agendamento extends Model
 {
@@ -12,14 +12,16 @@ class Agendamento extends Model
     protected $fillable = [
         'user_id',
         'centro_id',
+        'campanha_id',
         'data_agendamento',
-        'hora_agendamento',
+        'hora_agendada',
         'status',
+        'motivo_cancelamento',
     ];
 
-    public function doador()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 
     public function centro()
@@ -27,12 +29,15 @@ class Agendamento extends Model
         return $this->belongsTo(Centro::class);
     }
 
-    public function triagem()
+    public function campanha()
     {
-        return $this->hasOne(Triagem::class);
+        return $this->belongsTo(Campanha::class);
     }
 
-    
+
+    // ✅ Adiciona isto
+    public function doador()
+    {
+        return $this->belongsTo(Doador::class, 'user_id', 'user_id');
+    }
 }
-
-

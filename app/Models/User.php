@@ -25,14 +25,16 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
-    protected $fillable = [
+
+protected $fillable = [
         'name',
         'email',
         'password',
         'role',
-
+        'ativo',
+        'endereco_id',
+        'profile_photo_path',
     ];
-
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -88,5 +90,40 @@ public function isCentro()
 {
     return $this->role === 'centro';
 }
+
+
+// 🔹 Relacionamento com Endereço
+    public function endereco()
+    {
+        return $this->belongsTo(Endereco::class);
+    }
+
+    // 🔹 Relacionamento com Doador
+    public function doador()
+    {
+        return $this->hasOne(Doador::class);
+    }
+
+    // 🔹 Relacionamento com Centro
+    public function centro()
+    {
+        return $this->hasOne(Centro::class);
+    }
+
+    public function medico()
+{
+    return $this->hasOne(Medico::class, 'user_id');
+}
+
+    public function isAtivo()
+    {
+        return $this->ativo === true;
+    }
+
+    public function hasRole($role)
+    {
+        return $this->role === $role;
+    }
+
 
 }

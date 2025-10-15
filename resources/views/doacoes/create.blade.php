@@ -1,45 +1,52 @@
 @extends('layouts.layouts')
 
 @section('content')
-<div class="container">
-    <h1 class="mb-4">Cadastrar Doação</h1>
-    <form action="{{ route('doacoes.store') }}" method="POST">
+<div class="container mt-4">
+    <h2>➕ Registrar Nova Doação</h2>
+
+    <form action="{{ route('doacoes.store') }}" method="POST" class="mt-3">
         @csrf
+
         <div class="mb-3">
-            <select name="agendamento_id" class="form-control @error('agendamento_id') is-invalid @enderror" required>
-                <option value="">Selecione um Agendamento</option>
+            <label class="form-label">Agendamento</label>
+            <select name="agendamento_id" class="form-select" required>
+                <option value="">-- Selecione --</option>
                 @foreach ($agendamentos as $agendamento)
-                    <option value="{{ $agendamento->id }}" {{ old('agendamento_id') == $agendamento->id ? 'selected' : '' }}>
-                        {{ $agendamento->id }} - {{ $agendamento->data_agendamento }} ({{ $agendamento->hora_agendamento }})
+                    <option value="{{ $agendamento->id }}">
+                        {{ $agendamento->id }} - {{ $agendamento->doador->user->name }}
                     </option>
                 @endforeach
             </select>
-            @error('agendamento_id') <span class="text-danger">{{ $message }}</span> @enderror
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Data da Doação</label>
+                <input type="date" name="data_doacao" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Tipo de Doação</label>
+                <select name="tipo_doacao" class="form-select">
+                    <option value="Sangue">Sangue</option>
+                    <option value="Plaquetas">Plaquetas</option>
+                    <option value="Plasma">Plasma</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Volume (ml)</label>
+                <input type="number" name="volume_ml" class="form-control" placeholder="Ex: 450">
+            </div>
         </div>
 
         <div class="mb-3">
-            <input type="date" name="data_doacao" value="{{ old('data_doacao') }}" class="form-control @error('data_doacao') is-invalid @enderror" required>
-            @error('data_doacao') <span class="text-danger">{{ $message }}</span> @enderror
+            <label class="form-label">Observações</label>
+            <textarea name="observacao" class="form-control" rows="3" placeholder="Informações adicionais..."></textarea>
         </div>
 
-        <div class="mb-3">
-            <input type="text" name="tipo_doacao" value="{{ old('tipo_doacao', 'Sangue') }}" class="form-control @error('tipo_doacao') is-invalid @enderror" placeholder="Ex: Sangue, Plasma" required>
-            @error('tipo_doacao') <span class="text-danger">{{ $message }}</span> @enderror
+        <div class="text-end">
+            <a href="{{ route('doacoes.index') }}" class="btn btn-secondary">⬅ Voltar</a>
+            <button type="submit" class="btn btn-success">💾 Salvar</button>
         </div>
-
-        <div class="mb-3">
-            <select name="status" class="form-control">
-                <option value="Pendente">Pendente</option>
-                <option value="Concluída">Concluída</option>
-                <option value="Cancelada">Cancelada</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <textarea name="observacao" class="form-control" placeholder="Observações">{{ old('observacao') }}</textarea>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-block">Salvar</button>
     </form>
 </div>
 @endsection

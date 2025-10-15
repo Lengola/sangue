@@ -4,93 +4,71 @@ namespace App\Http\Controllers;
 
 use App\Models\Agendamento;
 use App\Models\User;
-use App\Models\Triagem;
 use App\Models\Centro;
+use App\Models\Campanha;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
-
 
 class AgendamentoController extends Controller
 {
     public function index()
     {
-        $agendamentos = Agendamento::with('centro', 'doador')->get();
-        return view('agendamentos.index', compact('agendamentos'));
-    }
+        $agendamentos = Agendamento::with(['user', 'centro', 'campanha'])
+            ->orderBy('data_agendamento', 'desc')
+            ->get();
 
-    public function create()
-    {
+        $usuarios = User::all();
         $centros = Centro::all();
-        return view('agendamentos.create', compact('centros'));
+        $campanhas = Campanha::all();
+
+        return view('agendamentos.index', compact('agendamentos', 'usuarios', 'centros', 'campanhas'));
     }
 
-    public function store(Request $request) 
-{
-    $request->validate([
-        'centro_id' => 'required|exists:centros,id',
-        'data_agendamento' => 'required|date|after_or_equal:today',
-        'hora_agendamento' => 'required|date_format:H:i',
-    ]);
-
-    // Impedir agendamento duplicado no mesmo dia para o mesmo usuário
-    $existeAgendamento = Agendamento::where('user_id', Auth::id())
-        ->where('data_agendamento', $request->data_agendamento)
-        ->where('centro_id', $request->centro_id)
-        ->whereIn('status', ['pendente', 'confirmado'])
-        ->exists();
-
-    if ($existeAgendamento) {
-        throw ValidationException::withMessages([
-            'data_agendamento' => 'Você já possui um agendamento para esta data neste centro.'
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id'           => 'required|exists:users,id',
+            'centro_id'         => 'required|exists:centros,id',
+            'campanha_id'       => 'nullable|exists:campanhas,id',
+            'data_agendamento'  => 'required|date',
+            'hora_agendada'     => 'nullable|date_format:H:i',
+            'status'            => 'required|in:pendente,confirmado,concluido,cancelado',
+            'motivo_cancelamento' => 'nullable|string|max:255',
         ]);
+
+        Agendamento::create($validated);
+
+        return redirect()->route('agendamentos.index')
+            ->with('success', '✅ Agendamento criado com sucesso!');
     }
 
-    Agendamento::create([
-        'user_id' => Auth::id(),
-        'centro_id' => $request->centro_id,
-        'data_agendamento' => $request->data_agendamento,
-        'hora_agendamento' => $request->hora_agendamento,
-        'status' => 'pendente',
-    ]);
-
-    return redirect()->route('agendamentos.index')->with('success', 'Agendamento criado com sucesso!');
-}
-
-    public function edit($id)
-    {
-         $agendamento = Agendamento::with('triagem')->findOrFail($id);
-        $centros = Centro::all();
-        return view('agendamentos.edit', compact('agendamento', 'centros'));
-    }
-
-    public function update(Request $request, $id)
+   public function update(Request $request, $id)
 {
     $agendamento = Agendamento::findOrFail($id);
-    $agendamento->update($request->only(['data', 'hora', 'status']));
 
-    // Atualizar ou criar triagem
-    if ($request->filled(['pressao_arterial', 'temperatura', 'frequencia_cardiaca'])) {
-        Triagem::updateOrCreate(
-            ['agendamento_id' => $agendamento->id],
-            [
-                'medico_id' => auth()->user()->medico->id,
-                'observacoes' => $request->observacoes,
-                'pressao_arterial' => $request->pressao_arterial,
-                'temperatura' => $request->temperatura,
-                'frequencia_cardiaca' => $request->frequencia_cardiaca,
-                'peso' => $request->peso,
-                'altura' => $request->altura
-            ]
-        );
-    }
+    $request->validate([
+        'data_agendamento' => 'required|date',
+        'hora_agendada' => 'nullable',
+        'status' => 'required|in:pendente,confirmado,concluido,cancelado',
+        'motivo_cancelamento' => 'nullable|string|max:255',
+    ]);
 
-    return redirect()->route('agendamentos.index')->with('success', 'Agendamento atualizado com triagem.');
+    $agendamento->update([
+        'data_agendamento' => $request->data_agendamento,
+        'hora_agendada' => $request->hora_agendada,
+        'status' => $request->status,
+        'motivo_cancelamento' => $request->motivo_cancelamento,
+    ]);
+
+    return redirect()->back()->with('success', '✅ Agendamento atualizado com sucesso!');
 }
 
-    public function destroy($id)
+
+    public function destroy(Agendamento $agendamento)
     {
-        Agendamento::destroy($id);
-        return redirect()->route('agendamentos.index')->with('success', 'Agendamento removido!');
+        $agendamento->delete();
+
+        return redirect()->route('agendamentos.index')
+            ->with('success', '🗑️ Agendamento removido com sucesso!');
     }
 }

@@ -17,11 +17,8 @@ return new class extends Migration
         $table->string('especialidade');
         $table->string('numero_ordem', 50)->unique(); // Ordem dos médicos
         $table->string('telefone')->nullable();
-        $table->string('bi')->nullable(); // Bilhete de Identidade
-        $table->string('foto')->nullable(); // Caminho da imagem do médico
-        $table->string('provincia')->nullable();
-        $table->string('municipio')->nullable();
-        $table->timestamps();  
+        $table->foreignId('centro_id')->constrained('centros')->cascadeOnDelete(); // centro de saúde
+        $table->timestamps();
         });
     }
 

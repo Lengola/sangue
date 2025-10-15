@@ -12,11 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('sangues', function (Blueprint $table) {
-             $table->id();
-              $table->unsignedBigInteger('doacao_id');
-            $table->foreign('doacao_id')->references('id')->on('doacoes')->onDelete('cascade');
-            $table->string('codigo_bolsa')->unique();
-            $table->enum('status', ['pendente', 'concluida', 'cancelada'])->default('pendente');
+            $table->id();
+            $table->foreignId('doacao_id')->nullable()->constrained('doacoes')->nullOnDelete();
+            $table->foreignId('doador_id')->nullable()->constrained('doadores')->nullOnDelete();$table->string('codigo_bolsa')->unique();
+            $table->date('data_coleta')->nullable();
+            $table->integer('volume_ml')->nullable();
+            $table->date('data_validade')->nullable();
+            $table->enum('status', ['quarentena','disponivel','reservada','emitida','transfundida','expirada','descarte'])->default('quarentena');
+            $table->enum('tipo_sanguineo', ['A+','A-','B+','B-','AB+','AB-','O+','O-']);
 
             // Exames após a doação
             $table->boolean('hiv')->default(false);
@@ -25,6 +28,7 @@ return new class extends Migration
             $table->boolean('sifilis')->default(false);
             $table->boolean('malaria')->default(false);
 
+             $table->foreignId('centro_id')->constrained('centros')->cascadeOnDelete(); // centro de saúde
             $table->timestamps();
         });
     }

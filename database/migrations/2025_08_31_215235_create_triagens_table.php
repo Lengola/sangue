@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('triagens', function (Blueprint $table) {
     $table->id();
+
+    $table->foreignId('doador_id')->constrained('doadores')->cascadeOnDelete();
+    $table->boolean('apto')->default(false);
     $table->foreignId('agendamento_id')->constrained('agendamentos')->cascadeOnDelete();
     $table->foreignId('medico_id')->constrained('medicos')->cascadeOnDelete();
     $table->text('observacoes')->nullable();
@@ -21,6 +24,8 @@ return new class extends Migration
     $table->string('frequencia_cardiaca')->nullable();
     $table->string('peso')->nullable();
     $table->string('altura')->nullable();
+    $table->text('motivo_inapto')->nullable();
+    $table->foreignId('centro_id')->constrained('centros')->cascadeOnDelete(); // centro de saúde
     $table->timestamps();
         });
     }

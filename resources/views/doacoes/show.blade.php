@@ -1,34 +1,25 @@
 @extends('layouts.layouts')
 
 @section('content')
-<div class="container">
-    <h1 class="mb-4">Detalhes da Doação</h1>
+<div class="container mt-4">
+    <h2>👁 Detalhes da Doação #{{ $doacao->id }}</h2>
 
-    <div class="card">
+    <div class="card shadow-sm mt-3">
         <div class="card-body">
-            <p><strong>ID:</strong> {{ $doacao->id }}</p>
-            <p><strong>Agendamento:</strong> 
-    {{ optional($doacao->agendamento)->data_agendamento ?? 'Não informado' }} 
-    ({{ optional($doacao->agendamento)->hora_agendamento ?? '-' }})
-</p>
-
-            <p><strong>Data da Doação:</strong> {{ $doacao->data_doacao }}</p>
-            <p><strong>Tipo de Doação:</strong> {{ $doacao->tipo_doacao }}</p>
-            <p><strong>Status:</strong>
-                @if($doacao->status == 'Concluída')
-                    <span class="badge bg-success">{{ $doacao->status }}</span>
-                @elseif($doacao->status == 'Pendente')
-                    <span class="badge bg-warning">{{ $doacao->status }}</span>
-                @else
-                    <span class="badge bg-danger">{{ $doacao->status }}</span>
-                @endif
-            </p>
-            <p><strong>Observações:</strong> {{ $doacao->observacao ?? 'Nenhuma' }}</p>
+            <p><strong>Data:</strong> {{ \Carbon\Carbon::parse($doacao->data_doacao)->format('d/m/Y') }}</p>
+            <p><strong>Tipo:</strong> {{ $doacao->tipo_doacao }}</p>
+            <p><strong>Status:</strong> {{ $doacao->status }}</p>
+            <p><strong>Estado:</strong> {{ ucfirst($doacao->estado) }}</p>
+            <p><strong>Volume:</strong> {{ $doacao->volume_ml ?? '—' }} ml</p>
+            <p><strong>Observação:</strong> {{ $doacao->observacao ?? 'Nenhuma' }}</p>
+            <p><strong>Médico:</strong> {{ $doacao->medico->user->name ?? '—' }}</p>
+            <p><strong>Centro:</strong> {{ $doacao->centro->nome ?? '—' }}</p>
         </div>
     </div>
 
-    <a href="{{ route('doacoes.index') }}" class="btn btn-secondary mt-3">Voltar</a>
-    <a href="{{ route('doacoes.edit', $doacao->id) }}" class="btn btn-primary">Editar</a>
-
+    <div class="mt-3 text-end">
+        <a href="{{ route('doacoes.index') }}" class="btn btn-secondary">⬅ Voltar</a>
+        <a href="{{ route('doacoes.edit', $doacao->id) }}" class="btn btn-warning">✏️ Editar</a>
+    </div>
 </div>
 @endsection

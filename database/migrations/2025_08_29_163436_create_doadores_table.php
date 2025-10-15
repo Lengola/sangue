@@ -16,13 +16,12 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->date('data_nascimento')->nullable();
             $table->enum('sexo', ['M','F','O'])->nullable();
+            $table->string('numero_identificacao')->nullable()->unique(); // BI
             $table->enum('tipo_sanguineo', ['A+','A-','B+','B-','AB+','AB-','O+','O-']);
-            $table->string('endereco')->nullable();
             $table->dateTime('ultimo_agendamento')->nullable();
             $table->string('telefone')->nullable();
             $table->decimal('peso',5,2)->nullable();
-            $table->boolean('ativo')->default(false); 
-            $table->string('profile_photo_path', 2048)->nullable();
+            $table->text('observacoes')->nullable();
             $table->timestamps();
         });
     }

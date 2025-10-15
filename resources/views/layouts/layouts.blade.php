@@ -9,6 +9,7 @@
     <meta name="author" content="">
 
     <title>Sistema de Doação de Sangue</title>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Fontes e ícones -->
     <link href="{{ asset('vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
@@ -57,7 +58,45 @@
         .btn-primary:hover {
             background-color: #800000;
         }
+
+
+
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden; /* evita rolagem no body inteiro */
+}
+
+#wrapper {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+}
+
+#content-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+#content {
+    flex: 1;
+    overflow-y: auto; /* rolagem apenas no conteúdo central */
+    padding: 1rem;
+}
+
+.container-fluid {
+    min-height: 100%;
+}
+
+
+
+
     </style>
+
+
+
 </head>
 
 <body id="page-top">
@@ -125,7 +164,7 @@
             </li>
 
             <li class="nav-item">
-                <a class="nav-link" href="#">
+                <a class="nav-link" href="{{route('campanhas.index')}}">
                     <i class="fas fa-hands-helping"></i>
                     <span>Campanhas</span>
                 </a>
@@ -284,12 +323,22 @@
         <div id="content-wrapper" class="d-flex flex-column">
             <div id="content">
                 <!-- Topbar -->
+
                 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    @can('acessar-Doador')
+                    <h1>Doador(a)</h1>
+                    @endcan
+                    @can('acessar-Medico')
+                    <h1>Médico</h1>
+                    @endcan
+                    @can('acessar-Centro')
+                    <h1>Centro de Saúde</h1>
+                    @endcan
                     <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
                         <i class="fa fa-bars"></i>
                     </button>
-
                     <ul class="navbar-nav ml-auto">
+
                         <!-- Notificações -->
                         <li class="nav-item dropdown no-arrow mx-1">
                             <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
@@ -309,11 +358,20 @@
                         </li>
 
                         <!-- Usuário -->
+
                         <li class="nav-item dropdown no-arrow">
+
+
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">Bem-vindo, {{ Auth::user()->name ?? 'Usuário' }}</span>
-                                <img class="img-profile rounded-circle" src="{{ asset('img/profile.svg') }}">
+                                <img class="img-profile rounded-circle"
+                                    src="{{ Auth::user()->profile_photo_path
+                                        ? asset('storage/' . Auth::user()->profile_photo_path)
+                                        : asset('img/semFoto.jpg') }}"
+                                    alt="Foto de Perfil"
+                                    width="40" height="40"
+                                >
                             </a>
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
                                 aria-labelledby="userDropdown">

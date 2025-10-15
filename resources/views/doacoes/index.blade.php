@@ -1,62 +1,65 @@
 @extends('layouts.layouts')
 
 @section('content')
-<div class="container">
-    <h1 class="mb-4">Lista de Doações</h1>
+<div class="container mt-4">
+    <h2 class="mb-4">🩸 Lista de Doações</h2>
 
-    @if(session('success'))
+    @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
+    @elseif (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
-    <a href="{{ route('doacoes.create') }}" class="btn btn-primary mb-3">+ Nova Doação</a>
+    <div class="mb-3 text-end">
+        <a href="{{ route('doacoes.create') }}" class="btn btn-primary">
+            ➕ Nova Doação
+        </a>
+    </div>
 
-    <table class="table table-bordered table-hover">
-        <thead class="thead-dark">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark">
             <tr>
                 <th>ID</th>
-                <th>Agendamento</th>
-                <th>Data Doação</th>
+                <th>Data</th>
                 <th>Tipo</th>
                 <th>Status</th>
-                <th>Opções</th>
+                <th>Volume (ml)</th>
+                <th>Médico</th>
+                <th>Centro</th>
+                <th>Ações</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($doacoes as $doacao)
                 <tr>
                     <td>{{ $doacao->id }}</td>
-                    <td>{{ $doacao->agendamento->data_agendamento }} ({{ $doacao->agendamento->hora_agendamento }})</td>
-                    <td>{{ $doacao->data_doacao }}</td>
+                    <td>{{ \Carbon\Carbon::parse($doacao->data_doacao)->format('d/m/Y') }}</td>
                     <td>{{ $doacao->tipo_doacao }}</td>
                     <td>
-                        @if($doacao->status == 'Concluída')
-                            <span class="badge bg-success">{{ $doacao->status }}</span>
-                        @elseif($doacao->status == 'Pendente')
-                            <span class="badge bg-warning">{{ $doacao->status }}</span>
-                        @else
-                            <span class="badge bg-danger">{{ $doacao->status }}</span>
-                        @endif
+                        <span class="badge bg-{{ $doacao->status === 'Concluída' ? 'success' : ($doacao->status === 'Pendente' ? 'warning' : 'danger') }}">
+                            {{ $doacao->status }}
+                        </span>
                     </td>
+                    <td>{{ $doacao->volume_ml ?? '—' }}</td>
+                    <td>{{ $doacao->medico->user->name ?? '—' }}</td>
+                    <td>{{ $doacao->centro->nome ?? '—' }}</td>
                     <td>
-                        <a href="{{ route('doacoes.show', $doacao->id) }}" class="btn btn-info btn-sm">Ver</a>
-                        <a href="{{ route('doacoes.edit', $doacao->id) }}" class="btn btn-warning btn-sm">Editar</a>
-                        <form action="{{ route('doacoes.destroy', $doacao->id) }}" method="POST" style="display:inline-block;">
+                        <a href="{{ route('doacoes.show', $doacao->id) }}" class="btn btn-info btn-sm">👁 Ver</a>
+                        <a href="{{ route('doacoes.edit', $doacao->id) }}" class="btn btn-warning btn-sm">✏️ Editar</a>
+                        <form action="{{ route('doacoes.destroy', $doacao->id) }}" method="POST" class="d-inline"
+                              onsubmit="return confirm('Tem certeza que deseja excluir esta doação?');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Tem certeza que deseja excluir esta doação?')">Excluir</button>
+                            <button class="btn btn-danger btn-sm">🗑 Excluir</button>
                         </form>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="text-center">Nenhuma doação cadastrada.</td>
+                    <td colspan="8" class="text-center text-muted">Nenhuma doação registrada.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
-
-    <div class="d-flex justify-content-center">
-        {{ $doacoes->links() }}
-    </div>
 </div>
 @endsection

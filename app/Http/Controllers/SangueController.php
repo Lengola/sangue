@@ -1,120 +1,121 @@
 <?php
 
-
 namespace App\Http\Controllers;
 
 use App\Models\Sangue;
-use App\Models\Doacao;
+use App\Models\Centro;
 use Illuminate\Http\Request;
 
 class SangueController extends Controller
 {
-   
-       public function index()
-{
-    $sangues = Sangue::with('doacao')->latest()->paginate(10); // ✅ agora funciona com links()
-    return view('sangues.index', compact('sangues'));
-}
-       
+    /**
+     * Mostrar lista de bolsas de sangue.
+     */
+    public function index()
+    {
+        $sangues = Sangue::with('centro')->latest()->paginate(10);
+        return view('sangues.index', compact('sangues'));
+    }
 
+    /**
+     * Mostrar formulário de criação.
+     */
     public function create()
     {
-        $doacoes = Doacao::where('status', 'PENDENTE')->get();
-        return view('sangues.create', compact('doacoes'));
+        $centros = Centro::orderBy('nome_centro')->get();
+        return view('sangues.create', compact('centros'));
     }
 
+    /**
+     * Armazenar nova bolsa no banco de dados.
+     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'codigo_bolsa' => 'required|string|max:255',
-            'doacao_id' => 'required|exists:doacoes,id',
-            'hemoglobina' => 'required|string',
-            'hepatite' => 'required|string',
-            'hiv' => 'required|string',
-            'sifilis' => 'required|string',
-            'malaria' => 'required|string',
-            'observacoes' => 'nullable|string'
-
+        $request->validate([
+            'codigo_bolsa' => 'required|string|max:255|unique:sangues',
+            'tipo_sanguineo' => 'required',
+            'centro_id' => 'required|exists:centros,id',
+            'status' => 'required',
         ]);
 
-        $sangue = Sangue::create($validated);
+        $sangue = new Sangue();
+        $sangue->codigo_bolsa = $request->codigo_bolsa;
+        $sangue->tipo_sanguineo = $request->tipo_sanguineo;
+        $sangue->volume_ml = $request->volume_ml;
+        $sangue->data_coleta = $request->data_coleta;
+        $sangue->data_validade = $request->data_validade;
+        $sangue->status = $request->status;
+        $sangue->centro_id = $request->centro_id;
+        $sangue->hiv = $request->hiv ?? false;
+        $sangue->hepatite_b = $request->hepatite_b ?? false;
+        $sangue->hepatite_c = $request->hepatite_c ?? false;
+        $sangue->sifilis = $request->sifilis ?? false;
+        $sangue->malaria = $request->malaria ?? false;
 
-        $validated = $request->validate([
-    'codigo_bolsa' => 'required|string|max:255',
-    'doacao_id' => 'required|exists:doacoes,id',
-    'hiv' => 'required|boolean',
-    'hepatite_b' => 'required|boolean',
-    'hepatite_c' => 'required|boolean',
-    'sifilis' => 'required|boolean',
-    'malaria' => 'required|boolean',
-    'observacoes' => 'nullable|string'
-]);
+        $sangue->save();
 
-// Ajustar regra para todos positivos
-$todosPositivos = $validated['hiv'] && $validated['hepatite_b'] && $validated['hepatite_c'] && $validated['sifilis'] && $validated['malaria'];
-
-
-        // Verificar se todos exames são positivos
-        /*$todosPositivos = $validated['hemoglobina'] === 'positivo'
-            && $validated['hepatite'] === 'positivo'
-            && $validated['hiv'] === 'positivo'
-            && $validated['sifilis'] === 'positivo'
-            && $validated['malaria'] === 'positivo';*/
-
-        // Atualizar status da doação
-        $doacao = Doacao::find($validated['doacao_id']);
-        $doacao->status = $todosPositivos ? 'CONCLUIDA' : 'CANCELADA';
-        $doacao->save();
-
-        return redirect()->route('sangues.index')->with('success', 'Registro de sangue criado com sucesso!');
+        return redirect()->route('sangues.index')->with('success', 'Bolsa de sangue registrada com sucesso!');
     }
 
+    /**
+     * Mostrar detalhes de uma bolsa.
+     */
     public function show($id)
     {
-        $sangue = Sangue::with('doacao')->findOrFail($id);
+        $sangue = Sangue::with('centro')->findOrFail($id);
         return view('sangues.show', compact('sangue'));
     }
 
+    /**
+     * Mostrar formulário de edição.
+     */
     public function edit($id)
     {
         $sangue = Sangue::findOrFail($id);
-        $doacoes = Doacao::all();
-        return view('sangues.edit', compact('sangue', 'doacoes'));
+        $centros = Centro::orderBy('nome_centro')->get();
+        return view('sangues.edit', compact('sangue', 'centros'));
     }
 
+    /**
+     * Atualizar uma bolsa existente.
+     */
     public function update(Request $request, $id)
     {
-        $validated = $request->validate([
-            'doacao_id' => 'required|exists:doacoes,id',
-            'hemoglobina' => 'required|string',
-            'hepatite' => 'required|string',
-            'hiv' => 'required|string',
-            'sifilis' => 'required|string',
-            'malaria' => 'required|string',
-            'observacoes' => 'nullable|string'
+        $sangue = Sangue::findOrFail($id);
+
+        $request->validate([
+            'codigo_bolsa' => 'required|string|max:255|unique:sangues,codigo_bolsa,' . $sangue->id,
+            'tipo_sanguineo' => 'required',
+            'centro_id' => 'required|exists:centros,id',
+            'status' => 'required',
         ]);
 
-        $sangue = Sangue::findOrFail($id);
-        $sangue->update($validated);
+        $sangue->update([
+            'codigo_bolsa' => $request->codigo_bolsa,
+            'tipo_sanguineo' => $request->tipo_sanguineo,
+            'volume_ml' => $request->volume_ml,
+            'data_coleta' => $request->data_coleta,
+            'data_validade' => $request->data_validade,
+            'status' => $request->status,
+            'centro_id' => $request->centro_id,
+            'hiv' => $request->hiv ?? false,
+            'hepatite_b' => $request->hepatite_b ?? false,
+            'hepatite_c' => $request->hepatite_c ?? false,
+            'sifilis' => $request->sifilis ?? false,
+            'malaria' => $request->malaria ?? false,
+        ]);
 
-        // Verificar exames novamente
-        $todosPositivos = $validated['hemoglobina'] === 'positivo'
-            && $validated['hepatite'] === 'positivo'
-            && $validated['hiv'] === 'positivo'
-            && $validated['sifilis'] === 'positivo'
-            && $validated['malaria'] === 'positivo';
-
-        $doacao = Doacao::find($validated['doacao_id']);
-        $doacao->status = $todosPositivos ? 'CONCLUIDA' : 'CANCELADA';
-        $doacao->save();
-
-        return redirect()->route('sangues.index')->with('success', 'Registro de sangue atualizado com sucesso!');
+        return redirect()->route('sangues.index')->with('success', 'Bolsa atualizada com sucesso!');
     }
 
+    /**
+     * Eliminar uma bolsa.
+     */
     public function destroy($id)
     {
         $sangue = Sangue::findOrFail($id);
         $sangue->delete();
-        return redirect()->route('sangues.index')->with('success', 'Registro de sangue excluído com sucesso!');
+
+        return redirect()->route('sangues.index')->with('success', 'Bolsa eliminada com sucesso!');
     }
 }
